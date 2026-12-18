@@ -1,0 +1,1226 @@
+```html
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FC Newcastle II — Club Hub &amp; Stats</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            pitch: '#061314',
+            surface: '#0b1e20',
+            surfaceLight: '#112c2f',
+            borderSubtle: '#1d4448',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #061314;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1d4448;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #14b8a6;
+    }
+    .tab-panel {
+      animation: fadeIn 0.2s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-pitch text-zinc-100 font-sans antialiased min-h-screen flex flex-col md:flex-row selection:bg-white selection:text-zinc-950">
+
+  <!-- ==================== DESKTOP SIDEBAR ==================== -->
+  <aside class="hidden md:flex md:flex-col md:w-64 lg:w-72 bg-surface border-r border-borderSubtle min-h-screen sticky top-0 z-30 shrink-0">
+    <!-- Brand Header -->
+    <div class="p-5 border-b border-borderSubtle flex items-center gap-3.5">
+      <div class="w-12 h-12 rounded-full bg-white p-0.5 shrink-0 shadow-lg ring-2 ring-zinc-700 flex items-center justify-center overflow-hidden" id="sidebar-crest">
+        <!-- SVG Crest injected by JS -->
+      </div>
+      <div class="min-w-0">
+        <h1 class="font-black text-white text-sm tracking-tight leading-tight truncate">FC Newcastle II</h1>
+        <p class="text-[11px] text-zinc-400 font-semibold tracking-wider uppercase">Estd 2016 • 2026/27</p>
+      </div>
+    </div>
+
+    <!-- Role Switcher Panel -->
+    <div class="px-4 pt-4 pb-2">
+      <div class="text-[10px] font-bold uppercase tracking-widest text-zinc-500 mb-2 px-1">Access Mode</div>
+      <div class="bg-pitch border border-borderSubtle rounded-xl p-1 grid grid-cols-2 gap-1 text-xs font-bold">
+        <button id="sidebar-role-player" onclick="setRole('player')" class="py-2 rounded-lg transition-all text-zinc-400 hover:text-white">
+          Player
+        </button>
+        <button id="sidebar-role-manager" onclick="setRole('manager')" class="py-2 rounded-lg transition-all bg-white text-zinc-950 shadow-sm">
+          Manager
+        </button>
+      </div>
+      <!-- Player Impersonation Dropdown (visible in Player View) -->
+      <div id="player-switch-wrap" class="mt-2.5 hidden">
+        <label class="block text-[10px] font-semibold uppercase tracking-wider text-zinc-500 mb-1 px-1">Viewing as Player</label>
+        <select id="active-player-select" onchange="setActivePlayer(this.value)" class="w-full bg-pitch border border-borderSubtle rounded-lg px-2.5 py-2 text-xs font-semibold text-white focus:outline-none focus:border-zinc-500">
+          <!-- Populated by JS -->
+        </select>
+      </div>
+    </div>
+
+    <!-- Navigation Links -->
+    <nav class="flex-1 p-4 space-y-1.5" id="desktop-nav">
+      <button data-tab="overview" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold transition-all bg-white text-zinc-950">
+        <svg class="w-4.5 h-4.5 shrink-0" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        Overview
+      </button>
+      <button data-tab="events" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-400 hover:text-white hover:bg-surfaceLight transition-all">
+        <svg class="w-4.5 h-4.5 shrink-0" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        Events &amp; RSVP
+      </button>
+      <!-- MANAGER ONLY: Squad Selector -->
+      <button data-tab="squad" id="nav-squad-desktop" class="manager-only nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-400 hover:text-white hover:bg-surfaceLight transition-all">
+        <svg class="w-4.5 h-4.5 shrink-0" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        Squad Selector
+        <span class="ml-auto text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 border border-zinc-700">MGR</span>
+      </button>
+      <button data-tab="stats" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-400 hover:text-white hover:bg-surfaceLight transition-all">
+        <svg class="w-4.5 h-4.5 shrink-0" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+        Stats &amp; Leaders
+      </button>
+      <button data-tab="subs" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-400 hover:text-white hover:bg-surfaceLight transition-all">
+        <svg class="w-4.5 h-4.5 shrink-0" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+        <span id="sidebar-subs-label">Subs Tracker</span>
+        <span id="sidebar-overdue-badge" class="ml-auto bg-rose-500/20 text-rose-400 text-[10px] font-bold px-2 py-0.5 rounded-full border border-rose-500/30">3</span>
+      </button>
+    </nav>
+
+    <!-- Venue Footer Card -->
+    <div class="p-4 border-t border-borderSubtle">
+      <div class="bg-pitch rounded-xl p-3.5 border border-borderSubtle">
+        <div class="text-[10px] font-bold uppercase tracking-widest text-zinc-500 mb-1">Home Ground</div>
+        <p class="text-xs font-bold text-white leading-snug">Newcastle College<br>Gordon Banks Sports Centre</p>
+        <div class="mt-2 pt-2 border-t border-borderSubtle text-[11px] text-zinc-400">
+          Post-Match: <span class="text-white font-semibold">Yates, Newcastle</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <div class="flex-1 flex flex-col min-w-0 pb-24 md:pb-10">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-20 bg-pitch/90 backdrop-blur-md border-b border-borderSubtle px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-3">
+      <!-- Mobile Brand -->
+      <div class="flex items-center gap-2.5 md:hidden min-w-0">
+        <div class="w-9 h-9 rounded-full bg-white p-0.5 shrink-0 ring-2 ring-zinc-700 overflow-hidden" id="mobile-crest"></div>
+        <div class="min-w-0">
+          <div class="font-black text-white text-sm leading-tight truncate">FC Newcastle II</div>
+          <div class="text-[10px] text-zinc-400 font-semibold truncate">Gordon Banks Sports Centre</div>
+        </div>
+      </div>
+
+      <!-- Desktop Title -->
+      <div class="hidden md:block">
+        <h2 id="header-title" class="text-lg font-extrabold text-white tracking-tight">Overview Dashboard</h2>
+        <p id="header-subtitle" class="text-xs text-zinc-400">Home Ground: Newcastle College Gordon Banks Sports Centre</p>
+      </div>
+
+      <!-- Mobile Role Toggle & Quick Profile -->
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="md:hidden bg-surface border border-borderSubtle rounded-xl p-1 flex items-center text-[11px] font-bold">
+          <button id="mobile-role-player" onclick="setRole('player')" class="px-2.5 py-1.5 rounded-lg transition-all text-zinc-400">Player</button>
+          <button id="mobile-role-manager" onclick="setRole('manager')" class="px-2.5 py-1.5 rounded-lg transition-all bg-white text-zinc-950">Manager</button>
+        </div>
+        <div id="header-mode-pill" class="hidden sm:flex items-center gap-2 bg-surface border border-borderSubtle rounded-xl px-3 py-1.5 text-xs font-bold text-white">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span id="header-mode-text">Manager View</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Mobile Player Switcher (only shown in Player View on mobile) -->
+    <div id="mobile-player-switch" class="md:hidden hidden px-4 py-2.5 bg-surface border-b border-borderSubtle flex items-center justify-between gap-2">
+      <span class="text-xs font-semibold text-zinc-400">Viewing as:</span>
+      <select id="mobile-active-player-select" onchange="setActivePlayer(this.value)" class="bg-pitch border border-borderSubtle rounded-lg px-2.5 py-1.5 text-xs font-bold text-white">
+        <!-- Populated by JS -->
+      </select>
+    </div>
+
+    <!-- Dynamic Tab Container -->
+    <main class="flex-1 px-4 sm:px-6 lg:px-8 py-6 max-w-7xl w-full mx-auto">
+
+      <!-- ==================== TAB 1: OVERVIEW ==================== -->
+      <section id="tab-overview" class="tab-panel space-y-6">
+        <!-- Personal or Manager Subs Alert Banner -->
+        <div id="overview-subs-banner"></div>
+
+        <!-- Club Hero Banner -->
+        <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-surfaceLight via-surface to-pitch border border-borderSubtle p-5 sm:p-7">
+          <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+            <div class="flex items-center gap-4 sm:gap-5">
+              <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white p-1 shrink-0 shadow-2xl ring-4 ring-zinc-800 flex items-center justify-center overflow-hidden" id="hero-crest"></div>
+              <div>
+                <div class="inline-flex items-center gap-1.5 bg-white text-zinc-950 text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full mb-1.5">
+                  ESTD 2016 • 2026/27
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-black text-white tracking-tight">Football Club Newcastle II</h1>
+                <p class="text-xs sm:text-sm text-zinc-400 mt-0.5 flex items-center gap-1.5">
+                  <svg class="w-4 h-4 text-teal-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                  <span>Newcastle College Gordon Banks Sports Centre</span>
+                </p>
+              </div>
+            </div>
+
+            <!-- Record Pills -->
+            <div class="grid grid-cols-5 gap-2 text-center">
+              <div class="bg-pitch border border-borderSubtle rounded-xl px-2.5 py-2">
+                <div class="text-sm sm:text-base font-black text-white">6</div>
+                <div class="text-[10px] text-zinc-500 font-bold uppercase">Pld</div>
+              </div>
+              <div class="bg-pitch border border-emerald-500/25 rounded-xl px-2.5 py-2">
+                <div class="text-sm sm:text-base font-black text-emerald-400">4</div>
+                <div class="text-[10px] text-zinc-500 font-bold uppercase">W</div>
+              </div>
+              <div class="bg-pitch border border-amber-500/25 rounded-xl px-2.5 py-2">
+                <div class="text-sm sm:text-base font-black text-amber-400">1</div>
+                <div class="text-[10px] text-zinc-500 font-bold uppercase">D</div>
+              </div>
+              <div class="bg-pitch border border-rose-500/25 rounded-xl px-2.5 py-2">
+                <div class="text-sm sm:text-base font-black text-rose-400">1</div>
+                <div class="text-[10px] text-zinc-500 font-bold uppercase">L</div>
+              </div>
+              <div class="bg-pitch border border-zinc-700 rounded-xl px-2.5 py-2">
+                <div class="text-sm sm:text-base font-black text-white" id="hero-gf-ga">15:7</div>
+                <div class="text-[10px] text-zinc-500 font-bold uppercase">GF:GA</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Next Fixture + Corey Meir Spotlight -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7 flex flex-col gap-5">
+            <!-- Next Match Card -->
+            <div class="bg-surface border border-borderSubtle rounded-2xl p-5 sm:p-6">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <span class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-white">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                  Next League Match • Home
+                </span>
+                <span class="text-xs font-semibold text-zinc-400 bg-pitch px-2.5 py-1 rounded-lg border border-borderSubtle">Sat, 19 Dec • 10:30 AM</span>
+              </div>
+
+              <div class="bg-pitch border border-borderSubtle rounded-2xl p-4 mb-4 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <div class="w-11 h-11 rounded-full bg-white p-0.5 shrink-0 overflow-hidden" id="fixture-crest"></div>
+                  <div>
+                    <div class="font-bold text-white text-sm sm:text-base">FC Newcastle II</div>
+                    <div class="text-[11px] text-zinc-400">Home</div>
+                  </div>
+                </div>
+                <div class="text-xs font-black text-zinc-500 bg-surface px-2.5 py-1 rounded-lg border border-borderSubtle">VS</div>
+                <div class="flex items-center gap-3 text-right">
+                  <div>
+                    <div class="font-bold text-white text-sm sm:text-base">AFC Wolstanton</div>
+                    <div class="text-[11px] text-zinc-400">Away</div>
+                  </div>
+                  <div class="w-11 h-11 rounded-full bg-zinc-800 border border-zinc-700 shrink-0 flex items-center justify-center font-black text-xs text-zinc-200">
+                    AW
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-400 mb-4">
+                <span>Newcastle College Gordon Banks Sports Centre</span>
+                <span id="overview-match-rsvp-count" class="font-bold text-white"></span>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2" id="overview-match-rsvp-btns"></div>
+            </div>
+
+            <!-- Post-Match Social @ Yates Card -->
+            <div class="bg-surface border border-borderSubtle rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <div class="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest bg-zinc-800 text-zinc-200 border border-zinc-700 px-2.5 py-0.5 rounded-full mb-2">
+                  🍺 Post-Match Social
+                </div>
+                <h3 class="text-base font-extrabold text-white">Post-Match Pints &amp; Debrief @ Yates</h3>
+                <p class="text-xs text-zinc-400 mt-0.5">Newcastle-under-Lyme Town Centre • Sat, 19 Dec from 12:45 PM</p>
+                <div id="overview-yates-count" class="text-xs font-bold text-zinc-300 mt-2"></div>
+              </div>
+              <div class="flex sm:flex-col gap-1.5 shrink-0" id="overview-yates-btns"></div>
+            </div>
+          </div>
+
+          <!-- Corey Meir Spotlight Card -->
+          <div class="lg:col-span-5 bg-surface border border-borderSubtle rounded-2xl overflow-hidden flex flex-col justify-between">
+            <div class="relative h-64 sm:h-72 bg-zinc-900 overflow-hidden">
+              <img src="135152.png" alt="Corey Meir" class="w-full h-full object-cover object-top" onerror="this.src='https://placehold.co/400x500/18181c/ffffff?text=Corey+Meir'" />
+              <div class="absolute inset-0 bg-gradient-to-t from-surface via-surface/15 to-transparent"></div>
+              <div class="absolute top-3 left-3 bg-white text-zinc-950 text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full shadow">
+                Top Scorer Spotlight
+              </div>
+              <div class="absolute top-3 right-3 bg-pitch/90 border border-zinc-700 text-white font-black text-xs px-2.5 py-1 rounded-lg">
+                #9
+              </div>
+              <div class="absolute bottom-3 left-4 right-4 flex items-end justify-between">
+                <div>
+                  <h3 class="text-2xl font-black text-white leading-tight">Corey Meir</h3>
+                  <p class="text-xs text-zinc-300 font-semibold">Forward • FC Newcastle II</p>
+                </div>
+                <div class="bg-white text-zinc-950 px-3 py-1.5 rounded-xl text-center shadow-lg">
+                  <div class="text-xl font-black leading-none" id="spotlight-goals">4</div>
+                  <div class="text-[9px] font-black uppercase tracking-wider">Goals</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-4 flex items-center justify-between gap-3 border-t border-borderSubtle">
+              <div class="flex items-center gap-4 text-xs">
+                <div>
+                  <div class="text-zinc-500 font-medium">Apps</div>
+                  <div class="font-black text-white text-sm" id="spotlight-apps">6</div>
+                </div>
+                <div class="w-px h-7 bg-borderSubtle"></div>
+                <div>
+                  <div class="text-zinc-500 font-medium">Assists</div>
+                  <div class="font-black text-white text-sm" id="spotlight-assists">2</div>
+                </div>
+                <div class="w-px h-7 bg-borderSubtle"></div>
+                <div>
+                  <div class="text-zinc-500 font-medium">G/Game</div>
+                  <div class="font-black text-emerald-400 text-sm" id="spotlight-ratio">0.67</div>
+                </div>
+              </div>
+              <button onclick="openPlayerModal(1)" class="bg-white hover:bg-zinc-200 text-zinc-950 font-bold text-xs px-4 py-2.5 rounded-xl transition-all shrink-0">
+                View Profile
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Management Group Strip -->
+        <div class="bg-surface border border-borderSubtle rounded-2xl p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 class="font-extrabold text-white text-sm">Club Management &amp; Subs Reminder</h3>
+              <p class="text-xs text-zinc-400">Any issues with availability or payments? Speak to the gaffers — and remember: <span class="text-amber-400 font-semibold">subs need paying otherwise you will be chased by Danny!</span></p>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="management-strip">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: EVENTS & RSVP ==================== -->
+      <section id="tab-events" class="tab-panel hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-black text-white">Fixtures, Training &amp; Socials</h2>
+            <p class="text-xs text-zinc-400 mt-0.5">Home matches played at Newcastle College Gordon Banks Sports Centre.</p>
+          </div>
+          <button onclick="openCreateEventModal()" class="manager-only inline-flex items-center justify-center gap-2 bg-teal-500 hover:bg-teal-400 text-zinc-950 font-bold text-xs px-4 py-2.5 rounded-xl transition-all">
+            + Create Event
+          </button>
+        </div>
+        <div id="events-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+
+      <!-- ==================== TAB 3: SQUAD SELECTOR (MANAGER ONLY) ==================== -->
+      <section id="tab-squad" class="tab-panel hidden space-y-6">
+        <div class="bg-surface border border-borderSubtle rounded-2xl p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+            <div>
+              <div class="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest bg-teal-500 text-zinc-950 px-2 py-0.5 rounded mb-1.5">Manager Only</div>
+              <h2 class="text-xl font-black text-white">Matchday Squad Selector</h2>
+              <p class="text-xs text-zinc-400">vs AFC Wolstanton • Newcastle College Gordon Banks Sports Centre</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="squad-count-badge" class="bg-pitch border border-borderSubtle text-white text-xs font-bold px-3 py-2 rounded-xl">Selected: 0</span>
+              <button onclick="copySquadSheet()" class="bg-white hover:bg-zinc-200 text-zinc-950 text-xs font-bold px-3.5 py-2 rounded-xl transition-all">
+                Copy Squad Sheet
+              </button>
+            </div>
+          </div>
+          <div id="squad-picker-groups" class="space-y-5"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: STATS & LEADERBOARDS ==================== -->
+      <section id="tab-stats" class="tab-panel hidden space-y-6">
+        <!-- KPI Row -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" id="stats-kpi-grid"></div>
+
+        <!-- Top Scorers Bar Chart + Manager Live Match Logger -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7 bg-surface border border-borderSubtle rounded-2xl p-5 sm:p-6">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="font-extrabold text-white text-base">Top Scorers</h3>
+                <p class="text-xs text-zinc-400">2026/27 Season Goals Leaderboard</p>
+              </div>
+              <span class="text-[11px] font-bold bg-pitch border border-borderSubtle px-2.5 py-1 rounded-lg text-zinc-300">Live</span>
+            </div>
+            <div id="top-scorers-chart" class="space-y-3"></div>
+          </div>
+
+          <!-- Manager Only Live Match Logger -->
+          <div class="manager-only lg:col-span-5 bg-surface border border-borderSubtle rounded-2xl p-5 sm:p-6">
+            <div class="flex items-center justify-between mb-1">
+              <h3 class="font-extrabold text-white text-base">Live Match Logger</h3>
+              <span class="text-[10px] font-black uppercase tracking-wider bg-white text-zinc-950 px-2 py-0.5 rounded">MGR</span>
+            </div>
+            <p class="text-xs text-zinc-400 mb-4">Add goals, assists, apps or cards to update the table instantly.</p>
+            <form onsubmit="handleLogStat(event)" class="space-y-3">
+              <select id="logger-player-select" class="w-full bg-pitch border border-borderSubtle rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-zinc-500"></select>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div class="bg-pitch border border-borderSubtle rounded-xl p-2.5">
+                  <label class="block text-[10px] font-bold uppercase text-zinc-500 mb-1">Goals (+)</label>
+                  <input type="number" id="logger-goals" min="0" max="10" value="1" class="w-full bg-surface border border-zinc-700 rounded-lg px-2.5 py-1.5 text-white font-bold text-sm" />
+                </div>
+                <div class="bg-pitch border border-borderSubtle rounded-xl p-2.5">
+                  <label class="block text-[10px] font-bold uppercase text-zinc-500 mb-1">Assists (+)</label>
+                  <input type="number" id="logger-assists" min="0" max="10" value="0" class="w-full bg-surface border border-zinc-700 rounded-lg px-2.5 py-1.5 text-white font-bold text-sm" />
+                </div>
+                <div class="bg-pitch border border-borderSubtle rounded-xl p-2.5">
+                  <label class="block text-[10px] font-bold uppercase text-zinc-500 mb-1">Apps (+)</label>
+                  <input type="number" id="logger-apps" min="0" max="1" value="1" class="w-full bg-surface border border-zinc-700 rounded-lg px-2.5 py-1.5 text-white font-bold text-sm" />
+                </div>
+                <div class="bg-pitch border border-borderSubtle rounded-xl p-2.5">
+                  <label class="block text-[10px] font-bold uppercase text-zinc-500 mb-1">Card</label>
+                  <select id="logger-card" class="w-full bg-surface border border-zinc-700 rounded-lg px-2 py-1.5 text-white text-xs font-semibold">
+                    <option value="none">None</option>
+                    <option value="yellow">Yellow</option>
+                    <option value="red">Red</option>
+                  </select>
+                </div>
+              </div>
+              <button type="submit" class="w-full bg-white hover:bg-zinc-200 text-zinc-950 font-black text-xs py-3 rounded-xl transition-all uppercase tracking-wider">
+                Update Player Stats
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Sortable Leaderboard Table -->
+        <div class="bg-surface border border-borderSubtle rounded-2xl overflow-hidden">
+          <div class="p-4 sm:p-5 border-b border-borderSubtle flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <input id="stats-search" type="text" placeholder="Search player..." oninput="renderStatsTable()" class="bg-pitch border border-borderSubtle rounded-xl px-3.5 py-2 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-500 max-w-xs w-full" />
+            <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0" id="pos-filter-pills">
+              <button onclick="setPosFilter('ALL')" data-pos="ALL" class="pos-pill px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-zinc-950">All</button>
+              <button onclick="setPosFilter('GK')" data-pos="GK" class="pos-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-pitch text-zinc-400 border border-borderSubtle">GK</button>
+              <button onclick="setPosFilter('DEF')" data-pos="DEF" class="pos-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-pitch text-zinc-400 border border-borderSubtle">DEF</button>
+              <button onclick="setPosFilter('MID')" data-pos="MID" class="pos-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-pitch text-zinc-400 border border-borderSubtle">MID</button>
+              <button onclick="setPosFilter('FWD')" data-pos="FWD" class="pos-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-pitch text-zinc-400 border border-borderSubtle">FWD</button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-pitch text-[11px] uppercase tracking-wider text-zinc-500 border-b border-borderSubtle">
+                  <th class="py-3 px-4 cursor-pointer hover:text-white" onclick="sortStats('name')">Player</th>
+                  <th class="py-3 px-3 text-center cursor-pointer hover:text-white" onclick="sortStats('apps')">Apps</th>
+                  <th class="py-3 px-3 text-center cursor-pointer hover:text-white text-white" onclick="sortStats('goals')">Goals ▼</th>
+                  <th class="py-3 px-3 text-center cursor-pointer hover:text-white" onclick="sortStats('assists')">Assists</th>
+                  <th class="py-3 px-3 text-center cursor-pointer hover:text-white hidden sm:table-cell" onclick="sortStats('yellow')">Yellow</th>
+                  <th class="py-3 px-3 text-center cursor-pointer hover:text-white hidden sm:table-cell" onclick="sortStats('red')">Red</th>
+                </tr>
+              </thead>
+              <tbody id="stats-table-body" class="divide-y divide-zinc-800/70 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 5: SUBS TRACKER ==================== -->
+      <section id="tab-subs" class="tab-panel hidden space-y-6">
+        <!-- Dynamically renders PRIVATE PERSONAL VIEW in Player View OR FULL SQUAD TRACKER in Manager View -->
+        <div id="subs-container"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ==================== MOBILE BOTTOM NAV ==================== -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-surface/95 backdrop-blur-lg border-t border-borderSubtle px-2 py-2 flex items-center justify-around">
+    <button data-tab="overview" class="mobile-nav-btn flex flex-col items-center gap-1 px-2 py-1 text-white">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+      <span class="text-[10px] font-bold">Home</span>
+    </button>
+    <button data-tab="events" class="mobile-nav-btn flex flex-col items-center gap-1 px-2 py-1 text-zinc-500">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+      <span class="text-[10px] font-semibold">Events</span>
+    </button>
+    <button data-tab="squad" id="nav-squad-mobile" class="manager-only mobile-nav-btn flex flex-col items-center gap-1 px-2 py-1 text-zinc-500">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+      <span class="text-[10px] font-semibold">Squad</span>
+    </button>
+    <button data-tab="stats" class="mobile-nav-btn flex flex-col items-center gap-1 px-2 py-1 text-zinc-500">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+      <span class="text-[10px] font-semibold">Stats</span>
+    </button>
+    <button data-tab="subs" class="mobile-nav-btn flex flex-col items-center gap-1 px-2 py-1 text-zinc-500">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+      <span class="text-[10px] font-semibold">Subs</span>
+    </button>
+  </nav>
+
+  <!-- ==================== MODALS ==================== -->
+  <div id="player-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="bg-surface border border-zinc-700 rounded-2xl max-w-md w-full overflow-hidden shadow-2xl">
+      <div id="player-modal-content"></div>
+    </div>
+  </div>
+
+  <div id="bank-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="bg-surface border border-zinc-700 rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-black text-white">Club Bank Details</h3>
+        <button onclick="closeBankModal()" class="text-zinc-400 hover:text-white text-xl font-bold">&times;</button>
+      </div>
+      <div class="space-y-2.5 bg-pitch border border-borderSubtle rounded-xl p-4 text-xs">
+        <div class="flex justify-between"><span class="text-zinc-400">Account Name</span><span class="font-bold text-white">FC Newcastle II</span></div>
+        <div class="flex justify-between"><span class="text-zinc-400">Sort Code</span><span class="font-bold text-white">04-00-04</span></div>
+        <div class="flex justify-between"><span class="text-zinc-400">Account No.</span><span class="font-bold text-white">20162026</span></div>
+        <div class="flex justify-between"><span class="text-zinc-400">Reference</span><span class="font-bold text-emerald-400">Your Name + Subs</span></div>
+      </div>
+      <p class="text-[11px] text-amber-400 mt-3 font-semibold">⚠️ Subs need paying—otherwise you will be chased by Danny!</p>
+      <button onclick="closeBankModal()" class="mt-4 w-full bg-white text-zinc-950 font-bold text-xs py-2.5 rounded-xl">Done</button>
+    </div>
+  </div>
+
+  <div id="create-event-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="bg-surface border border-zinc-700 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-black text-white">Create Club Event</h3>
+        <button onclick="closeCreateEventModal()" class="text-zinc-400 hover:text-white text-xl font-bold">&times;</button>
+      </div>
+      <form onsubmit="handleCreateEvent(event)" class="space-y-3">
+        <select id="new-event-type" class="w-full bg-pitch border border-borderSubtle rounded-xl px-3 py-2 text-sm text-white">
+          <option value="Match">Match</option>
+          <option value="Training">Training</option>
+          <option value="Social">Social</option>
+        </select>
+        <input id="new-event-title" required placeholder="Title / Opponent" class="w-full bg-pitch border border-borderSubtle rounded-xl px-3 py-2 text-sm text-white" />
+        <div class="grid grid-cols-2 gap-3">
+          <input id="new-event-date" required placeholder="Sat, 16 Jan" class="w-full bg-pitch border border-borderSubtle rounded-xl px-3 py-2 text-sm text-white" />
+          <input id="new-event-time" required placeholder="10:30 AM" class="w-full bg-pitch border border-borderSubtle rounded-xl px-3 py-2 text-sm text-white" />
+        </div>
+        <input id="new-event-loc" required value="Newcastle College Gordon Banks Sports Centre" class="w-full bg-pitch border border-borderSubtle rounded-xl px-3 py-2 text-sm text-white" />
+        <button type="submit" class="w-full bg-teal-500 hover:bg-teal-400 text-zinc-950 font-black text-xs py-3 rounded-xl uppercase tracking-wider">Publish Event</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed top-16 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // Crisp Monochrome SVG Crest for FC Newcastle II (Estd 2016)
+    const CREST_SVG = `
+      <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+        <circle cx="100" cy="100" r="95" fill="#ffffff" stroke="#09090b" stroke-width="6"/>
+        <circle cx="100" cy="100" r="68" fill="none" stroke="#09090b" stroke-width="4"/>
+        <defs>
+          <path id="topArc" d="M 28,100 A 72,72 0 1,1 172,100" />
+          <path id="botArc" d="M 176,104 A 76,76 0 0,1 24,104" />
+        </defs>
+        <text font-family="Inter, sans-serif" font-weight="900" font-size="14" fill="#09090b" letter-spacing="2">
+          <textPath href="#topArc" startOffset="50%" text-anchor="middle">FOOTBALL CLUB</textPath>
+        </text>
+        <text font-family="Inter, sans-serif" font-weight="900" font-size="13.5" fill="#09090b" letter-spacing="1.5">
+          <textPath href="#botArc" startOffset="50%" text-anchor="middle">NEWCASTLE II</textPath>
+        </text>
+        <path d="M68,62 L132,62 L132,108 C132,128 115,142 100,149 C85,142 68,128 68,108 Z" fill="#ffffff" stroke="#09090b" stroke-width="5"/>
+        <text x="100" y="79" text-anchor="middle" font-family="Inter, sans-serif" font-weight="900" font-size="9.5" fill="#09090b">ESTD 2016</text>
+        <!-- Stylized Castle Keep + II C -->
+        <path d="M77,90 L85,90 L85,96 L91,96 L91,90 L99,90 L99,96 L105,96 L105,90 L123,90 L123,103 L103,103 L103,131 L122,124 L122,130 L100,140 L94,137 L94,103 L86,103 L86,133 L80,129 L80,103 L77,103 Z" fill="#09090b"/>
+      </svg>
+    `;
+
+    // ==================== STATE ====================
+    let currentRole = 'manager'; // 'player' | 'manager'
+    let activePlayerId = 1; // Default viewed player in Player View (Corey Meir)
+    let currentTab = 'overview';
+    let currentPosFilter = 'ALL';
+    let currentSubsFilter = 'ALL';
+    let sortKey = 'goals';
+    let sortDir = 'desc';
+
+    const players = [
+      { id: 1, name: 'Corey Meir', number: 9, pos: 'FWD', apps: 6, goals: 4, assists: 2, yellow: 0, red: 0, selected: true, subsStatus: 'overdue', subsAmount: 25, dueDate: '1 Dec', management: false, roleNote: '', photo: '135152.png', initials: 'CM', rsvp: 'in' },
+      { id: 2, name: 'Danny Butters', number: 6, pos: 'MID', apps: 6, goals: 1, assists: 3, yellow: 2, red: 0, selected: true, subsStatus: 'paid', subsAmount: 25, dueDate: '1 Dec', management: true, roleNote: 'Management • Subs Chaser', photo: null, initials: 'DB', rsvp: 'in' },
+      { id: 3, name: 'Adam Smith', number: 4, pos: 'DEF', apps: 6, goals: 1, assists: 1, yellow: 1, red: 0, selected: true, subsStatus: 'paid', subsAmount: 25, dueDate: '1 Dec', management: true, roleNote: 'Management', photo: null, initials: 'AS', rsvp: 'in' },
+      { id: 4, name: 'Dave Latham', number: 5, pos: 'DEF', apps: 5, goals: 0, assists: 1, yellow: 1, red: 0, selected: true, subsStatus: 'paid', subsAmount: 25, dueDate: '1 Dec', management: true, roleNote: 'Management', photo: null, initials: 'DL', rsvp: 'in' },
+      { id: 5, name: 'Lionel Messi', number: 10, pos: 'FWD', apps: 5, goals: 3, assists: 4, yellow: 0, red: 0, selected: true, subsStatus: 'paid', subsAmount: 25, dueDate: '1 Dec', management: false, roleNote: '', photo: null, initials: 'LM', rsvp: 'in' },
+      { id: 6, name: 'Fraser Birks', number: 8, pos: 'MID', apps: 6, goals: 2, assists: 2, yellow: 1, red: 0, selected: true, subsStatus: 'overdue', subsAmount: 25, dueDate: '1 Dec', management: false, roleNote: '', photo: null, initials: 'FB', rsvp: 'maybe' },
+      { id: 7, name: 'Eddie Slee', number: 2, pos: 'DEF', apps: 5, goals: 0, assists: 1, yellow: 1, red: 0, selected: true, subsStatus: 'paid', subsAmount: 25, dueDate: '1 Dec', management: false, roleNote: '', photo: null, initials: 'ES', rsvp: 'in' },
+      { id: 8, name: 'Harley Yates', number: 7, pos: 'MID', apps: 6, goals: 3, assists: 2, yellow: 0, red: 0, selected: true, subsStatus: 'overdue', subsAmount: 25, dueDate: '1 Dec', management: false, roleNote: '', photo: null, initials: 'HY', rsvp: 'in' },
+      { id: 9, name: 'Elliott Lockett', number: 3, pos: 'DEF', apps: 4, goals: 1, assists: 0, yellow: 0, red: 0, selected: false, subsStatus: 'paid', subsAmount: 25, dueDate: '1 Dec', management: false, roleNote: '', photo: null, initials: 'EL', rsvp: 'in' },
+      { id: 10, name: 'Stefan Fantauzzo', number: 1, pos: 'GK', apps: 6, goals: 0, assists: 0, yellow: 0, red: 0, selected: true, subsStatus: 'paid', subsAmount: 25, dueDate: '1 Dec', management: false, roleNote: '', photo: null, initials: 'SF', rsvp: 'in' }
+    ];
+
+    let events = [
+      { id: 1, type: 'Match', title: 'FC Newcastle II vs AFC Wolstanton', date: 'Sat, 19 Dec', time: '10:30 AM', location: 'Newcastle College Gordon Banks Sports Centre', in: 8, maybe: 1, out: 1, userRsvp: 'in' },
+      { id: 2, type: 'Social', title: 'Post-Match Pints & Debrief @ Yates', date: 'Sat, 19 Dec', time: '12:45 PM', location: 'Yates, Newcastle-under-Lyme Town Centre', in: 7, maybe: 2, out: 0, userRsvp: 'in' },
+      { id: 3, type: 'Training', title: 'Midweek Training Session', date: 'Wed, 23 Dec', time: '7:30 PM', location: 'Newcastle College Gordon Banks Sports Centre', in: 8, maybe: 1, out: 1, userRsvp: 'in' },
+      { id: 4, type: 'Match', title: 'FC Newcastle II vs AFC Stoke', date: 'Sat, 2 Jan', time: '10:30 AM', location: 'Newcastle College Gordon Banks Sports Centre', in: 7, maybe: 2, out: 0, userRsvp: 'maybe' },
+      { id: 5, type: 'Match', title: 'FC Newcastle II vs AFC Dick Turpin', date: 'Sat, 9 Jan', time: '10:30 AM', location: 'Newcastle College Gordon Banks Sports Centre', in: 6, maybe: 3, out: 0, userRsvp: 'in' }
+    ];
+
+    // ==================== INIT ====================
+    document.addEventListener('DOMContentLoaded', () => {
+      // Inject SVG Crest
+      ['sidebar-crest', 'mobile-crest', 'hero-crest', 'fixture-crest'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = CREST_SVG;
+      });
+      populatePlayerSwitchers();
+      populateLoggerSelect();
+      setupNavigation();
+      renderAll();
+    });
+
+    function populatePlayerSwitchers() {
+      const opts = players.map(p => `<option value="${p.id}">${p.name}${p.management ? ' (MGR)' : ''}</option>`).join('');
+      document.getElementById('active-player-select').innerHTML = opts;
+      document.getElementById('mobile-active-player-select').innerHTML = opts;
+      document.getElementById('active-player-select').value = activePlayerId;
+      document.getElementById('mobile-active-player-select').value = activePlayerId;
+    }
+
+    function setActivePlayer(id) {
+      activePlayerId = Number(id);
+      document.getElementById('active-player-select').value = activePlayerId;
+      document.getElementById('mobile-active-player-select').value = activePlayerId;
+      renderOverviewBanner();
+      renderSubs();
+      const p = players.find(pl => pl.id === activePlayerId);
+      showToast(`Now previewing Player View as ${p.name}`);
+    }
+
+    function setRole(role) {
+      currentRole = role;
+      const isMgr = role === 'manager';
+
+      // Update Sidebar + Mobile Role buttons
+      document.getElementById('sidebar-role-manager').className = isMgr ? 'py-2 rounded-lg transition-all bg-white text-zinc-950 shadow-sm' : 'py-2 rounded-lg transition-all text-zinc-400 hover:text-white';
+      document.getElementById('sidebar-role-player').className = !isMgr ? 'py-2 rounded-lg transition-all bg-white text-zinc-950 shadow-sm' : 'py-2 rounded-lg transition-all text-zinc-400 hover:text-white';
+      document.getElementById('mobile-role-manager').className = isMgr ? 'px-2.5 py-1.5 rounded-lg transition-all bg-white text-zinc-950' : 'px-2.5 py-1.5 rounded-lg transition-all text-zinc-400';
+      document.getElementById('mobile-role-player').className = !isMgr ? 'px-2.5 py-1.5 rounded-lg transition-all bg-white text-zinc-950' : 'px-2.5 py-1.5 rounded-lg transition-all text-zinc-400';
+
+      // Player switcher visibility
+      document.getElementById('player-switch-wrap').classList.toggle('hidden', isMgr);
+      document.getElementById('mobile-player-switch').classList.toggle('hidden', isMgr);
+
+      // Header mode pill
+      const p = players.find(pl => pl.id === activePlayerId);
+      document.getElementById('header-mode-text').textContent = isMgr ? 'Manager View' : `Player View (${p.name})`;
+      document.getElementById('sidebar-subs-label').textContent = isMgr ? 'Subs Tracker' : 'My Subs';
+
+      // Manager-only elements (Squad Selector tab, Live Logger, Create Event)
+      document.querySelectorAll('.manager-only').forEach(el => {
+        el.classList.toggle('hidden', !isMgr);
+      });
+
+      // If switching to Player View while on Squad Selector, redirect to Overview
+      if (!isMgr && currentTab === 'squad') {
+        switchTab('overview');
+      }
+
+      renderOverviewBanner();
+      renderSubs();
+      showToast(isMgr ? 'Switched to Manager View' : `Switched to Player View (${p.name})`);
+    }
+
+    function renderAll() {
+      renderOverviewBanner();
+      renderOverviewCards();
+      renderManagementStrip();
+      renderEvents();
+      renderSquadPicker();
+      renderStatsKPIs();
+      renderTopScorersChart();
+      renderStatsTable();
+      renderSubs();
+    }
+
+    // ==================== NAVIGATION ====================
+    const tabMeta = {
+      overview: ['Overview Dashboard', 'Home Ground: Newcastle College Gordon Banks Sports Centre'],
+      events: ['Events & RSVP', 'Matches, training & post-match socials at Yates'],
+      squad: ['Squad Selector (Manager)', 'Pick the starting XI and copy the matchday sheet'],
+      stats: ['Stats & Leaderboards', '2026/27 Season stats across all 10 squad members'],
+      subs: ['Subs & Payments', 'Private balance in Player View • Full tracker in Manager View']
+    };
+
+    function setupNavigation() {
+      document.querySelectorAll('[data-tab]').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+    }
+
+    function switchTab(tabId) {
+      if (tabId === 'squad' && currentRole !== 'manager') {
+        showToast('Squad Selector is only available in Manager View');
+        return;
+      }
+      currentTab = tabId;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+      document.getElementById('header-title').textContent = tabMeta[tabId][0];
+      document.getElementById('header-subtitle').textContent = tabMeta[tabId][1];
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.tab === tabId) {
+          btn.className = btn.classList.contains('manager-only') && currentRole !== 'manager'
+            ? 'hidden'
+            : `${btn.classList.contains('manager-only') ? 'manager-only ' : ''}nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold transition-all bg-white text-zinc-950`;
+        } else {
+          btn.className = btn.classList.contains('manager-only') && currentRole !== 'manager'
+            ? 'hidden'
+            : `${btn.classList.contains('manager-only') ? 'manager-only ' : ''}nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-400 hover:text-white hover:bg-surfaceLight transition-all`;
+        }
+      });
+
+      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('text-zinc-500', !active);
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ==================== OVERVIEW ====================
+    function renderOverviewBanner() {
+      const wrap = document.getElementById('overview-subs-banner');
+      if (currentRole === 'player') {
+        const p = players.find(pl => pl.id === activePlayerId);
+        if (p.subsStatus === 'overdue') {
+          wrap.innerHTML = `
+            <div class="bg-amber-500/10 border border-amber-500/40 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-start gap-3">
+                <span class="text-xl leading-none">⚠️</span>
+                <div>
+                  <div class="text-sm font-black text-amber-300">You owe £${p.subsAmount} in subs — otherwise you will be chased by Danny!</div>
+                  <p class="text-xs text-zinc-300 mt-0.5">Hi ${p.name}, your December subs (£${p.subsAmount}) are overdue (due ${p.dueDate}).</p>
+                </div>
+              </div>
+              <button onclick="switchTab('subs')" class="bg-white hover:bg-zinc-200 text-zinc-950 text-xs font-bold px-4 py-2 rounded-xl shrink-0">Pay / View Subs</button>
+            </div>
+          `;
+        } else {
+          wrap.innerHTML = `
+            <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+              <div class="text-xs font-semibold text-emerald-300">✓ Thanks ${p.name} — your subs are PAID up to date. Danny won't be chasing you!</div>
+              <button onclick="switchTab('subs')" class="text-xs font-bold text-white underline shrink-0">My Subs</button>
+            </div>
+          `;
+        }
+      } else {
+        const overdue = players.filter(p => p.subsStatus === 'overdue');
+        const overdueAmt = overdue.reduce((s, p) => s + p.subsAmount, 0);
+        document.getElementById('sidebar-overdue-badge').textContent = overdue.length;
+        wrap.innerHTML = `
+          <div class="bg-surface border border-borderSubtle rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400 flex items-center justify-center font-black text-sm">£</div>
+              <div>
+                <div class="text-sm font-bold text-white">${overdue.length} players have overdue subs (£${overdueAmt} outstanding)</div>
+                <p class="text-xs text-zinc-400">Subs need paying—otherwise they will be chased by Danny Butters.</p>
+              </div>
+            </div>
+            <button onclick="switchTab('subs')" class="bg-white hover:bg-zinc-200 text-zinc-950 text-xs font-bold px-4 py-2 rounded-xl shrink-0">Open Subs Tracker</button>
+          </div>
+        `;
+      }
+    }
+
+    function renderOverviewCards() {
+      const corey = players.find(p => p.id === 1);
+      if (corey) {
+        document.getElementById('spotlight-goals').textContent = corey.goals;
+        document.getElementById('spotlight-apps').textContent = corey.apps;
+        document.getElementById('spotlight-assists').textContent = corey.assists;
+        document.getElementById('spotlight-ratio').textContent = (corey.goals / Math.max(corey.apps, 1)).toFixed(2);
+      }
+      const totalGoals = players.reduce((s, p) => s + p.goals, 0);
+      document.getElementById('hero-gf-ga').textContent = `${totalGoals}:7`;
+
+      // Next Match RSVP
+      const m = events.find(e => e.id === 1);
+      document.getElementById('overview-match-rsvp-count').textContent = `${m.in} In • ${m.maybe} Maybe • ${m.out} Out`;
+      document.getElementById('overview-match-rsvp-btns').innerHTML = ['in', 'maybe', 'out'].map(st => {
+        const label = st === 'in' ? "✓ I'm In" : st === 'maybe' ? '? Maybe' : '✕ Out';
+        const activeCls = st === 'in' ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300' : st === 'maybe' ? 'bg-amber-500/20 border-amber-500/50 text-amber-300' : 'bg-rose-500/20 border-rose-500/50 text-rose-300';
+        return `<button onclick="updateEventRsvp(1, '${st}')" class="py-2 rounded-xl text-xs font-bold border transition-all ${m.userRsvp === st ? activeCls : 'bg-pitch border-borderSubtle text-zinc-400 hover:text-white'}">${label}</button>`;
+      }).join('');
+
+      // Yates Social RSVP
+      const y = events.find(e => e.id === 2);
+      document.getElementById('overview-yates-count').textContent = `${y.in} Going • ${y.maybe} Maybe • ${y.out} Out`;
+      document.getElementById('overview-yates-btns').innerHTML = ['in', 'maybe', 'out'].map(st => {
+        const label = st === 'in' ? 'Going' : st === 'maybe' ? 'Maybe' : 'Out';
+        const activeCls = st === 'in' ? 'bg-white text-zinc-950 border-white' : st === 'maybe' ? 'bg-amber-500/20 border-amber-500/50 text-amber-300' : 'bg-rose-500/20 border-rose-500/50 text-rose-300';
+        return `<button onclick="updateEventRsvp(2, '${st}')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold border transition-all ${y.userRsvp === st ? activeCls : 'bg-pitch border-borderSubtle text-zinc-400 hover:text-white'}">${label}</button>`;
+      }).join('');
+    }
+
+    function renderManagementStrip() {
+      const mgrs = players.filter(p => p.management);
+      document.getElementById('management-strip').innerHTML = mgrs.map(m => `
+        <div class="bg-pitch border border-borderSubtle rounded-xl p-3 flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-white text-zinc-950 font-black text-xs flex items-center justify-center shrink-0">${m.initials}</div>
+          <div class="min-w-0">
+            <div class="text-sm font-bold text-white truncate">${m.name}</div>
+            <div class="text-[11px] text-zinc-400 truncate">${m.roleNote}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ==================== EVENTS ====================
+    function renderEvents() {
+      document.getElementById('events-list').innerHTML = events.map(ev => {
+        const badgeCls = ev.type === 'Match'
+          ? 'bg-white text-zinc-950'
+          : ev.type === 'Social'
+            ? 'bg-zinc-800 text-zinc-200 border border-zinc-700'
+            : 'bg-amber-500/15 text-amber-300 border border-amber-500/30';
+        return `
+          <div class="bg-surface border border-borderSubtle rounded-2xl p-5 flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <span class="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full ${badgeCls}">${ev.type}</span>
+                <span class="text-xs text-zinc-400 font-medium">${ev.date} • ${ev.time}</span>
+              </div>
+              <h3 class="text-base font-extrabold text-white">${ev.title}</h3>
+              <p class="text-xs text-zinc-400 mt-1">${ev.location}</p>
+              <div class="mt-3 text-xs font-semibold text-zinc-300">${ev.in} ${ev.type === 'Social' ? 'Going' : 'In'} • ${ev.maybe} Maybe • ${ev.out} Out</div>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <button onclick="updateEventRsvp(${ev.id}, 'in')" class="py-2 rounded-xl text-xs font-bold border transition-all ${ev.userRsvp === 'in' ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300' : 'bg-pitch border-borderSubtle text-zinc-400 hover:text-white'}">${ev.type === 'Social' ? '✓ Going' : '✓ In'}</button>
+              <button onclick="updateEventRsvp(${ev.id}, 'maybe')" class="py-2 rounded-xl text-xs font-bold border transition-all ${ev.userRsvp === 'maybe' ? 'bg-amber-500/20 border-amber-500/50 text-amber-300' : 'bg-pitch border-borderSubtle text-zinc-400 hover:text-white'}">? Maybe</button>
+              <button onclick="updateEventRsvp(${ev.id}, 'out')" class="py-2 rounded-xl text-xs font-bold border transition-all ${ev.userRsvp === 'out' ? 'bg-rose-500/20 border-rose-500/50 text-rose-300' : 'bg-pitch border-borderSubtle text-zinc-400 hover:text-white'}">✕ Out</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateEventRsvp(id, status) {
+      const ev = events.find(e => e.id === id);
+      if (!ev || ev.userRsvp === status) return;
+      if (ev.userRsvp !== 'none') ev[ev.userRsvp] = Math.max(0, ev[ev.userRsvp] - 1);
+      ev[status] += 1;
+      ev.userRsvp = status;
+      renderEvents();
+      renderOverviewCards();
+      showToast(`RSVP updated to ${status.toUpperCase()} for ${ev.title}`);
+    }
+
+    function openCreateEventModal() {
+      const m = document.getElementById('create-event-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeCreateEventModal() {
+      const m = document.getElementById('create-event-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+    function handleCreateEvent(e) {
+      e.preventDefault();
+      events.unshift({
+        id: Date.now(),
+        type: document.getElementById('new-event-type').value,
+        title: document.getElementById('new-event-title').value,
+        date: document.getElementById('new-event-date').value,
+        time: document.getElementById('new-event-time').value,
+        location: document.getElementById('new-event-loc').value,
+        in: 1, maybe: 0, out: 0, userRsvp: 'in'
+      });
+      renderEvents();
+      closeCreateEventModal();
+      e.target.reset();
+      showToast('New event published to squad!');
+    }
+
+    // ==================== SQUAD SELECTOR (MANAGER ONLY) ====================
+    function renderSquadPicker() {
+      const positions = ['GK', 'DEF', 'MID', 'FWD'];
+      const selectedCount = players.filter(p => p.selected).length;
+      document.getElementById('squad-count-badge').textContent = `Selected: ${selectedCount} / 10`;
+
+      document.getElementById('squad-picker-groups').innerHTML = positions.map(pos => {
+        const group = players.filter(p => p.pos === pos);
+        return `
+          <div>
+            <div class="text-[11px] font-black uppercase tracking-widest text-zinc-500 mb-2">${pos}</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              ${group.map(p => `
+                <button onclick="toggleSquadPlayer(${p.id})" class="flex items-center justify-between gap-2 p-3 rounded-xl border text-left transition-all ${p.selected ? 'bg-zinc-900 border-white text-white' : 'bg-pitch border-borderSubtle text-zinc-400 hover:border-zinc-600'}">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    ${p.photo
+                      ? `<img src="${p.photo}" alt="${p.name}" class="w-8 h-8 rounded-full object-cover object-top" onerror="this.style.display='none'" />`
+                      : `<span class="w-8 h-8 rounded-full bg-surfaceLight text-[11px] font-black flex items-center justify-center shrink-0">${p.initials}</span>`
+                    }
+                    <div class="truncate">
+                      <div class="text-xs font-bold truncate">${p.name}</div>
+                      <div class="text-[10px] text-zinc-400">#${p.number} • RSVP: ${p.rsvp.toUpperCase()}</div>
+                    </div>
+                  </div>
+                  <span class="text-[10px] font-black px-2 py-0.5 rounded ${p.selected ? 'bg-white text-zinc-950' : 'bg-zinc-800 text-zinc-400'}">${p.selected ? 'XI' : 'SUB'}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleSquadPlayer(id) {
+      const p = players.find(pl => pl.id === id);
+      if (!p) return;
+      p.selected = !p.selected;
+      renderSquadPicker();
+      showToast(`${p.name} moved to ${p.selected ? 'Starting XI' : 'Bench'}`);
+    }
+
+    function copySquadSheet() {
+      const selected = players.filter(p => p.selected).map(p => `${p.name} (${p.pos})`).join('\n');
+      const text = `FC Newcastle II Squad vs AFC Wolstanton\nVenue: Newcastle College Gordon Banks Sports Centre\n\n${selected}`;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Matchday squad sheet copied to clipboard!');
+    }
+
+    // ==================== STATS ====================
+    function populateLoggerSelect() {
+      document.getElementById('logger-player-select').innerHTML = players.map(p => `<option value="${p.id}">${p.name} (${p.pos} #${p.number})</option>`).join('');
+    }
+
+    function handleLogStat(e) {
+      e.preventDefault();
+      const id = Number(document.getElementById('logger-player-select').value);
+      const p = players.find(pl => pl.id === id);
+      if (!p) return;
+      const g = Number(document.getElementById('logger-goals').value || 0);
+      const a = Number(document.getElementById('logger-assists').value || 0);
+      const apps = Number(document.getElementById('logger-apps').value || 0);
+      const card = document.getElementById('logger-card').value;
+
+      p.goals += g; p.assists += a; p.apps += apps;
+      if (card === 'yellow') p.yellow += 1;
+      if (card === 'red') p.red += 1;
+
+      renderOverviewCards();
+      renderStatsKPIs();
+      renderTopScorersChart();
+      renderStatsTable();
+      showToast(`Stats updated for ${p.name} (+${g}G, +${a}A)`);
+    }
+
+    function renderStatsKPIs() {
+      const totalGoals = players.reduce((s, p) => s + p.goals, 0);
+      const topScorer = [...players].sort((a, b) => b.goals - a.goals)[0];
+      const topAssists = [...players].sort((a, b) => b.assists - a.assists)[0];
+      const topApps = [...players].sort((a, b) => b.apps - a.apps)[0];
+
+      document.getElementById('stats-kpi-grid').innerHTML = `
+        <div class="bg-surface border border-borderSubtle rounded-2xl p-4">
+          <div class="text-xs text-zinc-400">Total Goals</div>
+          <div class="text-2xl font-black text-white mt-1">${totalGoals}</div>
+        </div>
+        <div class="bg-surface border border-borderSubtle rounded-2xl p-4">
+          <div class="text-xs text-zinc-400">Top Scorer</div>
+          <div class="text-lg font-black text-white mt-1 truncate">${topScorer.name}</div>
+          <div class="text-xs font-bold text-emerald-400">${topScorer.goals} Goals</div>
+        </div>
+        <div class="bg-surface border border-borderSubtle rounded-2xl p-4">
+          <div class="text-xs text-zinc-400">Top Assists</div>
+          <div class="text-lg font-black text-white mt-1 truncate">${topAssists.name}</div>
+          <div class="text-xs font-bold text-zinc-300">${topAssists.assists} Assists</div>
+        </div>
+        <div class="bg-surface border border-borderSubtle rounded-2xl p-4">
+          <div class="text-xs text-zinc-400">Most Apps</div>
+          <div class="text-lg font-black text-white mt-1 truncate">${topApps.name}</div>
+          <div class="text-xs font-bold text-zinc-300">${topApps.apps} Games</div>
+        </div>
+      `;
+    }
+
+    function renderTopScorersChart() {
+      const top = [...players].sort((a, b) => b.goals - a.goals).slice(0, 5);
+      const maxG = Math.max(1, top[0]?.goals || 1);
+      document.getElementById('top-scorers-chart').innerHTML = top.map(p => `
+        <div class="flex items-center gap-3 cursor-pointer" onclick="openPlayerModal(${p.id})">
+          <div class="w-32 text-xs font-semibold text-zinc-300 truncate">${p.name}</div>
+          <div class="flex-1 bg-pitch border border-borderSubtle rounded-full h-3.5 overflow-hidden">
+            <div class="h-full bg-gradient-to-r from-teal-500 to-emerald-400 rounded-full transition-all duration-500" style="width:${Math.round((p.goals / maxG) * 100)}%"></div>
+          </div>
+          <div class="w-6 text-right text-xs font-black text-white">${p.goals}</div>
+        </div>
+      `).join('');
+    }
+
+    function setPosFilter(pos) {
+      currentPosFilter = pos;
+      document.querySelectorAll('.pos-pill').forEach(btn => {
+        btn.className = btn.dataset.pos === pos
+          ? 'pos-pill px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-zinc-950'
+          : 'pos-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-pitch text-zinc-400 border border-borderSubtle';
+      });
+      renderStatsTable();
+    }
+
+    function sortStats(key) {
+      if (sortKey === key) sortDir = sortDir === 'desc' ? 'asc' : 'desc';
+      else { sortKey = key; sortDir = key === 'name' ? 'asc' : 'desc'; }
+      renderStatsTable();
+    }
+
+    function renderStatsTable() {
+      const q = (document.getElementById('stats-search')?.value || '').toLowerCase();
+      let list = players.filter(p => (currentPosFilter === 'ALL' || p.pos === currentPosFilter) && p.name.toLowerCase().includes(q));
+      list.sort((a, b) => typeof a[sortKey] === 'string'
+        ? (sortDir === 'asc' ? a[sortKey].localeCompare(b[sortKey]) : b[sortKey].localeCompare(a[sortKey]))
+        : (sortDir === 'asc' ? a[sortKey] - b[sortKey] : b[sortKey] - a[sortKey]));
+
+      document.getElementById('stats-table-body').innerHTML = list.map(p => `
+        <tr onclick="openPlayerModal(${p.id})" class="hover:bg-surfaceLight/80 cursor-pointer transition-colors">
+          <td class="py-3 px-4">
+            <div class="flex items-center gap-3">
+              ${p.photo
+                ? `<img src="${p.photo}" alt="${p.name}" class="w-9 h-9 rounded-full object-cover object-top ring-1 ring-zinc-600 shrink-0" onerror="this.style.display='none'" />`
+                : `<div class="w-9 h-9 rounded-full bg-pitch border border-zinc-700 text-xs font-bold text-zinc-300 flex items-center justify-center shrink-0">${p.initials}</div>`
+              }
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-bold text-white text-sm">${p.name}</span>
+                  ${p.management ? `<span class="text-[9px] font-black uppercase bg-white text-zinc-950 px-1.5 py-0.5 rounded">MGR</span>` : ''}
+                </div>
+                <div class="text-[11px] text-zinc-400">#${p.number} • ${p.pos}</div>
+              </div>
+            </div>
+          </td>
+          <td class="py-3 px-3 text-center font-semibold text-zinc-300">${p.apps}</td>
+          <td class="py-3 px-3 text-center font-black text-white">${p.goals}</td>
+          <td class="py-3 px-3 text-center font-semibold text-zinc-300">${p.assists}</td>
+          <td class="py-3 px-3 text-center text-amber-400 font-semibold hidden sm:table-cell">${p.yellow}</td>
+          <td class="py-3 px-3 text-center text-rose-400 font-semibold hidden sm:table-cell">${p.red}</td>
+        </tr>
+      `).join('');
+    }
+
+    // ==================== SUBS (STRICT PRIVACY IN PLAYER VIEW) ====================
+    function renderSubs() {
+      const container = document.getElementById('subs-container');
+      const overdueCount = players.filter(p => p.subsStatus === 'overdue').length;
+      document.getElementById('sidebar-overdue-badge').textContent = overdueCount;
+
+      if (currentRole === 'player') {
+        const p = players.find(pl => pl.id === activePlayerId);
+        const isOverdue = p.subsStatus === 'overdue';
+        document.getElementById('sidebar-overdue-badge').textContent = isOverdue ? '£' : '✓';
+
+        container.innerHTML = `
+          <div class="max-w-lg mx-auto space-y-5">
+            <div class="bg-surface border ${isOverdue ? 'border-amber-500/40' : 'border-emerald-500/30'} rounded-2xl p-6 text-center">
+              <div class="w-16 h-16 rounded-full mx-auto mb-3 overflow-hidden border-2 border-zinc-700 bg-pitch flex items-center justify-center">
+                ${p.photo ? `<img src="${p.photo}" alt="${p.name}" class="w-full h-full object-cover object-top" />` : `<span class="font-black text-lg">${p.initials}</span>`}
+              </div>
+              <h2 class="text-xl font-black text-white">${p.name} — Personal Subs</h2>
+              <p class="text-xs text-zinc-400 mt-1">Private view • You can only see your own balance.</p>
+
+              <div class="mt-5 bg-pitch border border-borderSubtle rounded-2xl p-5">
+                <div class="text-xs uppercase font-bold tracking-widest text-zinc-500">Current Balance</div>
+                <div class="text-4xl font-black mt-1 ${isOverdue ? 'text-rose-400' : 'text-emerald-400'}">£${isOverdue ? p.subsAmount : '0'}</div>
+                <div class="mt-2 inline-block text-xs font-black px-3 py-1 rounded-full ${isOverdue ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'}">
+                  ${isOverdue ? 'OVERDUE — Due ' + p.dueDate : 'PAID UP TO DATE'}
+                </div>
+              </div>
+
+              ${isOverdue ? `
+                <div class="mt-4 bg-amber-500/15 border border-amber-500/40 rounded-xl p-3.5 text-sm font-black text-amber-300">
+                  ⚠️ Subs need paying—otherwise you will be chased by Danny!
+                </div>
+                <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <button onclick="openBankModal()" class="bg-pitch hover:bg-surfaceLight border border-zinc-700 text-white font-bold text-xs py-3 rounded-xl">View Bank Details</button>
+                  <button onclick="toggleSubStatus(${p.id})" class="bg-white hover:bg-zinc-200 text-zinc-950 font-black text-xs py-3 rounded-xl">Mark as Paid</button>
+                </div>
+              ` : `
+                <div class="mt-4 text-xs text-emerald-300 font-semibold">All sorted for December! Thanks for paying on time.</div>
+              `}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // MANAGER VIEW: FULL SQUAD SUBS TRACKER
+      const collected = players.filter(p => p.subsStatus === 'paid').reduce((s, p) => s + p.subsAmount, 0);
+      const overduePlayers = players.filter(p => p.subsStatus === 'overdue');
+      const overdueAmt = overduePlayers.reduce((s, p) => s + p.subsAmount, 0);
+
+      const list = players.filter(p => currentSubsFilter === 'ALL' || p.subsStatus === currentSubsFilter);
+
+      container.innerHTML = `
+        <div class="space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-surface border border-emerald-500/25 rounded-2xl p-4">
+              <div class="text-xs text-zinc-400">Total Collected</div>
+              <div class="text-2xl font-black text-emerald-400 mt-1">£${collected}</div>
+            </div>
+            <div class="bg-surface border border-rose-500/25 rounded-2xl p-4">
+              <div class="text-xs text-zinc-400">Total Overdue</div>
+              <div class="text-2xl font-black text-rose-400 mt-1">£${overdueAmt}</div>
+            </div>
+            <div class="bg-surface border border-borderSubtle rounded-2xl p-4">
+              <div class="text-xs text-zinc-400">Overdue Players</div>
+              <div class="text-2xl font-black text-white mt-1">${overduePlayers.length}</div>
+            </div>
+          </div>
+
+          <div class="bg-surface border border-borderSubtle rounded-2xl overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-borderSubtle flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="font-extrabold text-white text-base">Full Squad Subs Tracker (£25/mo)</h3>
+                <p class="text-xs text-zinc-400">Manager View • Send Danny to chase anyone overdue</p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button onclick="setSubsFilter('ALL')" class="px-3 py-1.5 rounded-lg text-xs font-bold ${currentSubsFilter === 'ALL' ? 'bg-white text-zinc-950' : 'bg-pitch text-zinc-400 border border-borderSubtle'}">All</button>
+                <button onclick="setSubsFilter('paid')" class="px-3 py-1.5 rounded-lg text-xs font-bold ${currentSubsFilter === 'paid' ? 'bg-white text-zinc-950' : 'bg-pitch text-zinc-400 border border-borderSubtle'}">Paid</button>
+                <button onclick="setSubsFilter('overdue')" class="px-3 py-1.5 rounded-lg text-xs font-bold ${currentSubsFilter === 'overdue' ? 'bg-white text-zinc-950' : 'bg-pitch text-zinc-400 border border-borderSubtle'}">Overdue</button>
+              </div>
+            </div>
+
+            <div class="divide-y divide-zinc-800/70">
+              ${list.map(p => `
+                <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div class="flex items-center gap-3 min-w-0">
+                    ${p.photo ? `<img src="${p.photo}" alt="${p.name}" class="w-9 h-9 rounded-full object-cover object-top shrink-0" />` : `<div class="w-9 h-9 rounded-full bg-pitch border border-zinc-700 text-xs font-bold flex items-center justify-center shrink-0">${p.initials}</div>`}
+                    <div class="truncate">
+                      <div class="text-sm font-bold text-white flex items-center gap-2">
+                        <span>${p.name}</span>
+                        ${p.management ? `<span class="text-[9px] font-black uppercase bg-white text-zinc-950 px-1.5 py-0.5 rounded">MGR</span>` : ''}
+                      </div>
+                      <div class="text-[11px] text-zinc-400">£${p.subsAmount} • Due ${p.dueDate}</div>
+                    </div>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    <span class="text-[11px] font-black px-2.5 py-1 rounded-full ${p.subsStatus === 'paid' ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' : 'bg-rose-500/15 text-rose-400 border border-rose-500/30'}">${p.subsStatus.toUpperCase()}</span>
+                    <button onclick="toggleSubStatus(${p.id})" class="bg-pitch hover:bg-surfaceLight border border-zinc-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg">
+                      Mark ${p.subsStatus === 'paid' ? 'Overdue' : 'Paid'}
+                    </button>
+                    ${p.subsStatus === 'overdue' ? `<button onclick="sendDannyReminder('${p.name}')" class="bg-white hover:bg-zinc-200 text-zinc-950 text-xs font-black px-3 py-1.5 rounded-lg">Send Danny Reminder</button>` : ''}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function setSubsFilter(f) {
+      currentSubsFilter = f;
+      renderSubs();
+    }
+
+    function toggleSubStatus(id) {
+      const p = players.find(pl => pl.id === id);
+      if (!p) return;
+      p.subsStatus = p.subsStatus === 'paid' ? 'overdue' : 'paid';
+      renderOverviewBanner();
+      renderSubs();
+      showToast(`${p.name}'s subs marked as ${p.subsStatus.toUpperCase()}`);
+    }
+
+    function sendDannyReminder(playerName) {
+      showToast(`Danny Butters has been notified to chase ${playerName}!`);
+    }
+
+    // ==================== PLAYER MODAL & BANK MODAL ====================
+    function openPlayerModal(id) {
+      const p = players.find(pl => pl.id === id);
+      if (!p) return;
+      document.getElementById('player-modal-content').innerHTML = `
+        <div class="relative h-60 bg-zinc-900 overflow-hidden">
+          ${p.photo ? `<img src="${p.photo}" alt="${p.name}" class="w-full h-full object-cover object-top" />` : `<div class="w-full h-full flex items-center justify-center"><span class="text-6xl font-black text-zinc-700">${p.initials}</span></div>`}
+          <button onclick="closePlayerModal()" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-pitch/90 text-white font-bold flex items-center justify-center">&times;</button>
+          <div class="absolute inset-0 bg-gradient-to-t from-surface via-transparent to-transparent"></div>
+          <div class="absolute bottom-3 left-5 right-5 flex items-end justify-between">
+            <div>
+              <h3 class="text-2xl font-black text-white">${p.name}</h3>
+              <p class="text-xs text-zinc-300 font-semibold">#${p.number} • ${p.pos} ${p.management ? '• ' + p.roleNote : ''}</p>
+            </div>
+          </div>
+        </div>
+        <div class="p-5 grid grid-cols-4 gap-2 text-center">
+          <div class="bg-pitch border border-borderSubtle rounded-xl p-2.5"><div class="text-lg font-black text-white">${p.goals}</div><div class="text-[10px] text-zinc-500 uppercase font-bold">Goals</div></div>
+          <div class="bg-pitch border border-borderSubtle rounded-xl p-2.5"><div class="text-lg font-black text-white">${p.assists}</div><div class="text-[10px] text-zinc-500 uppercase font-bold">Assists</div></div>
+          <div class="bg-pitch border border-borderSubtle rounded-xl p-2.5"><div class="text-lg font-black text-white">${p.apps}</div><div class="text-[10px] text-zinc-500 uppercase font-bold">Apps</div></div>
+          <div class="bg-pitch border border-borderSubtle rounded-xl p-2.5"><div class="text-lg font-black text-amber-400">${p.yellow}</div><div class="text-[10px] text-zinc-500 uppercase font-bold">Yellow</div></div>
+        </div>
+      `;
+      const m = document.getElementById('player-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closePlayerModal() {
+      const m = document.getElementById('player-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+    function openBankModal() {
+      const m = document.getElementById('bank-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeBankModal() {
+      const m = document.getElementById('bank-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    // ==================== TOASTS ====================
+    function showToast(msg) {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'bg-surface border border-zinc-700 text-white text-xs font-bold px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2 pointer-events-auto transition-all';
+      el.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span><span>${msg}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateX(12px)';
+        setTimeout(() => el.remove(), 250);
+      }, 2800);
+    }
+  </script>
+</body>
+</html>
+```
